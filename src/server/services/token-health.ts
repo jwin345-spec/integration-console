@@ -61,7 +61,15 @@ export async function getTokenHealth(
     const state = classifyConnection(row, now, withinDays);
     let bucket = summary.get(row.provider);
     if (!bucket) {
-      bucket = { provider: row.provider, total: 0, healthy: 0, expiring: 0, expired: 0, refreshFailed: 0, revoked: 0 };
+      bucket = {
+        provider: row.provider,
+        total: 0,
+        healthy: 0,
+        expiring: 0,
+        expired: 0,
+        refreshFailed: 0,
+        revoked: 0,
+      };
       summary.set(row.provider, bucket);
     }
     bucket.total += 1;

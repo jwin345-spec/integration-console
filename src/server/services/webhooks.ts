@@ -1,4 +1,9 @@
-import type { Provider, ProcessingStatus, ReplayOutcome, SignatureStatus } from '../../shared/types.js';
+import type {
+  Provider,
+  ProcessingStatus,
+  ReplayOutcome,
+  SignatureStatus,
+} from '../../shared/types.js';
 import type { Clock } from '../clock.js';
 import type { Queryable } from '../db/types.js';
 import { HttpError } from '../errors.js';
@@ -46,7 +51,13 @@ function parseEnvelope(rawBody: string): { envelope: EventEnvelope; payload: unk
 }
 
 /** Header names worth keeping for support; the rest are noise. */
-const KEPT_HEADERS = ['content-type', 'user-agent', SIGNATURE_HEADER, 'authorization', 'x-request-id'];
+const KEPT_HEADERS = [
+  'content-type',
+  'user-agent',
+  SIGNATURE_HEADER,
+  'authorization',
+  'x-request-id',
+];
 
 /**
  * Production intake: verify, persist, then process through the same

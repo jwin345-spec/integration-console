@@ -115,7 +115,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   });
 
   /** Resolves the caller from a bearer token or the session cookie. */
-  async function authenticate(request: FastifyRequest): Promise<{ user: User; via: 'bearer' | 'cookie' }> {
+  async function authenticate(
+    request: FastifyRequest,
+  ): Promise<{ user: User; via: 'bearer' | 'cookie' }> {
     const header = request.headers.authorization;
     const bearer = header?.startsWith('Bearer ') ? header.slice(7).trim() : undefined;
     const token = bearer ?? readCookie(request.headers.cookie, SESSION_COOKIE);
@@ -123,7 +125,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     if (!claims) throw new HttpError(401, 'unauthenticated', 'Sign in required');
     const { rows } = await db.query<UserRow>('SELECT * FROM users WHERE id = $1', [claims.sub]);
     const row = rows[0];
-    if (!row || row.disabled) throw new HttpError(401, 'unauthenticated', 'Session is no longer valid');
+    if (!row || row.disabled)
+      throw new HttpError(401, 'unauthenticated', 'Session is no longer valid');
     return { user: toUser(row), via: bearer ? 'bearer' : 'cookie' };
   }
 
@@ -149,7 +152,13 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     }
     if (!can(user.role, permission)) {
       if (audit) {
-        await writeAudit(db, { ...audit, actor, outcome: 'forbidden', details: { permission }, at: clock() });
+        await writeAudit(db, {
+          ...audit,
+          actor,
+          outcome: 'forbidden',
+          details: { permission },
+          at: clock(),
+        });
       }
       throw new HttpError(403, 'forbidden', `Role ${user.role} cannot ${permission}`);
     }
@@ -215,7 +224,10 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   app.get('/api/customers', async (request) => {
     await guard(request, 'customers.read');
     const { q, limit } = z
-      .object({ q: z.string().max(200).default(''), limit: z.coerce.number().int().min(1).max(100).default(20) })
+      .object({
+        q: z.string().max(200).default(''),
+        limit: z.coerce.number().int().min(1).max(100).default(20),
+      })
       .parse(request.query);
     return searchCustomers(db, q, limit);
   });
@@ -289,7 +301,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     const status =
       result.outcome === 'not_found'
         ? 404
-        : result.outcome === 'processed' || result.outcome === 'failed' || result.outcome === 'duplicate'
+        : result.outcome === 'processed' ||
+            result.outcome === 'failed' ||
+            result.outcome === 'duplicate'
           ? 200
           : 409;
     return reply.status(status).send(result);
@@ -350,7 +364,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
 
   // --- webhook intake (raw body needed for signature verification) -----------
 
-  await app.register(async (scope) => {
+  await app.register((scope, _opts, done) => {
     scope.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
       done(null, body);
     });
@@ -371,6 +385,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
       // on the provider's side too.
       return reply.status(result.outcome === 'rejected' ? 401 : 202).send(result);
     });
+    done();
   });
 
   // --- static UI -------------------------------------------------------------

@@ -29,7 +29,7 @@ export async function createTestApp(overrides: Partial<AppOptions> = {}): Promis
   });
   const login = async (username: string) => {
     const res = await app.inject({ method: 'POST', url: '/api/session', payload: { username } });
-    return (res.json<{ token: string }>()).token;
+    return res.json<{ token: string }>().token;
   };
   const tokens = {
     viewer: await login('vera'),

@@ -50,7 +50,11 @@ export async function insertUsers(db: Queryable): Promise<void> {
   }
 }
 
-export async function insertCustomer(db: Queryable, id = 'cus_1', name = 'Acme Test Co'): Promise<void> {
+export async function insertCustomer(
+  db: Queryable,
+  id = 'cus_1',
+  name = 'Acme Test Co',
+): Promise<void> {
   await db.query('INSERT INTO customers (id, name, slug, plan) VALUES ($1, $2, $3, $4)', [
     id,
     name,
@@ -139,12 +143,26 @@ export async function insertDelivery(db: Queryable, f: DeliveryFixture): Promise
 
 export async function insertApiCall(
   db: Queryable,
-  f: { id: string; at: Date; status?: number | null; error?: string | null; provider?: Provider; url?: string },
+  f: {
+    id: string;
+    at: Date;
+    status?: number | null;
+    error?: string | null;
+    provider?: Provider;
+    url?: string;
+  },
 ): Promise<void> {
   await db.query(
     `INSERT INTO api_calls (id, customer_id, connection_id, provider, method, url, status_code, duration_ms, error, occurred_at)
      VALUES ($1, 'cus_1', 'con_1', $2, 'GET', $3, $4, 120, $5, $6)`,
-    [f.id, f.provider ?? 'stripe', f.url ?? 'https://api.test/v1/things', f.status === undefined ? 200 : f.status, f.error ?? null, f.at],
+    [
+      f.id,
+      f.provider ?? 'stripe',
+      f.url ?? 'https://api.test/v1/things',
+      f.status === undefined ? 200 : f.status,
+      f.error ?? null,
+      f.at,
+    ],
   );
 }
 

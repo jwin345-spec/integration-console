@@ -27,7 +27,12 @@ describe('getTokenHealth', () => {
     await insertCustomer(db, 'cus_2', 'Beta');
     await insertConnection(db, { id: 'c_ok', provider: 'stripe', tokenExpiresAt: inDays(40) });
     await insertConnection(db, { id: 'c_soon', provider: 'stripe', tokenExpiresAt: inDays(5) });
-    await insertConnection(db, { id: 'c_sooner', provider: 'hubspot', customerId: 'cus_2', tokenExpiresAt: inDays(1) });
+    await insertConnection(db, {
+      id: 'c_sooner',
+      provider: 'hubspot',
+      customerId: 'cus_2',
+      tokenExpiresAt: inDays(1),
+    });
     await insertConnection(db, { id: 'c_dead', provider: 'hubspot', tokenExpiresAt: inDays(-1) });
     await insertConnection(db, {
       id: 'c_fail',
@@ -49,9 +54,33 @@ describe('getTokenHealth', () => {
     expect(report.atRisk[0]?.lastRefreshError).toBe('invalid_grant for a***@beta.example');
     expect(report.atRisk.find((e) => e.connectionId === 'c_sooner')?.customerName).toBe('Beta');
     expect(report.summary).toEqual([
-      { provider: 'stripe', total: 2, healthy: 1, expiring: 1, expired: 0, refreshFailed: 0, revoked: 0 },
-      { provider: 'hubspot', total: 3, healthy: 0, expiring: 1, expired: 1, refreshFailed: 1, revoked: 0 },
-      { provider: 'slack', total: 1, healthy: 0, expiring: 0, expired: 0, refreshFailed: 0, revoked: 1 },
+      {
+        provider: 'stripe',
+        total: 2,
+        healthy: 1,
+        expiring: 1,
+        expired: 0,
+        refreshFailed: 0,
+        revoked: 0,
+      },
+      {
+        provider: 'hubspot',
+        total: 3,
+        healthy: 0,
+        expiring: 1,
+        expired: 1,
+        refreshFailed: 1,
+        revoked: 0,
+      },
+      {
+        provider: 'slack',
+        total: 1,
+        healthy: 0,
+        expiring: 0,
+        expired: 0,
+        refreshFailed: 0,
+        revoked: 1,
+      },
     ]);
 
     // A narrower window drops the 5-day expiry from the list.

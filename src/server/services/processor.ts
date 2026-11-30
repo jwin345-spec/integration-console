@@ -80,7 +80,11 @@ export class DeliveryProcessor {
     ]);
     const delivery = claimed.rows[0];
     if (!delivery) {
-      return { outcome: await this.explainUnclaimable(deliveryId, options), attemptNo: null, error: null };
+      return {
+        outcome: await this.explainUnclaimable(deliveryId, options),
+        attemptNo: null,
+        error: null,
+      };
     }
 
     const attemptNo = delivery.attempts;
@@ -118,7 +122,11 @@ export class DeliveryProcessor {
     return { outcome, attemptNo, error };
   }
 
-  private async apply(tx: Queryable, delivery: DeliveryRow, attemptNo: number): Promise<ReplayOutcome> {
+  private async apply(
+    tx: Queryable,
+    delivery: DeliveryRow,
+    attemptNo: number,
+  ): Promise<ReplayOutcome> {
     const now = this.clock();
     const ledger = await tx.query(
       `INSERT INTO processed_events (provider, provider_event_id, delivery_id, processed_at)
@@ -150,7 +158,10 @@ export class DeliveryProcessor {
   }
 
   /** Works out why the claim matched nothing, for a precise API response. */
-  private async explainUnclaimable(deliveryId: string, options: ProcessOptions): Promise<ReplayOutcome> {
+  private async explainUnclaimable(
+    deliveryId: string,
+    options: ProcessOptions,
+  ): Promise<ReplayOutcome> {
     const { rows } = await this.db.query<DeliveryRow>(
       'SELECT * FROM webhook_deliveries WHERE id = $1',
       [deliveryId],

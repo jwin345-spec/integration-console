@@ -16,7 +16,7 @@ export const settingsPatchSchema = z
   })
   .partial()
   .strict()
-  .refine((patch) => Object.keys(patch).length > 0, { message: 'Empty settings patch' });
+  .refine((patch) => Object.keys(patch).length > 0, { error: 'Empty settings patch' });
 
 export type SettingsPatch = z.infer<typeof settingsPatchSchema>;
 

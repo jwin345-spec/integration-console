@@ -51,7 +51,8 @@ export const DEMO_CUSTOMERS: CustomerSpec[] = [
         provider: 'hubspot',
         status: 'refresh_failed',
         expiresInDays: -1,
-        refreshError: 'invalid_grant: refresh token was revoked by the user (contact ops@tidewell-logistics.example)',
+        refreshError:
+          'invalid_grant: refresh token was revoked by the user (contact ops@tidewell-logistics.example)',
       },
       { provider: 'slack', expiresInDays: 30 },
       { provider: 'stripe', expiresInDays: null },
@@ -200,7 +201,13 @@ export async function seedDemo(db: Queryable, options: SeedOptions): Promise<See
   const days = options.days ?? 14;
   const DAY = 86_400_000;
   const at = (msAgo: number) => new Date(Math.floor((now - msAgo) / 1000) * 1000);
-  const summary: SeedSummary = { customers: 0, connections: 0, deliveries: 0, apiCalls: 0, syncJobs: 0 };
+  const summary: SeedSummary = {
+    customers: 0,
+    connections: 0,
+    deliveries: 0,
+    apiCalls: 0,
+    syncJobs: 0,
+  };
   let counter = 0;
   const id = (prefix: string) => `${prefix}_${(++counter).toString(36).padStart(6, '0')}`;
 
@@ -243,7 +250,8 @@ export async function seedDemo(db: Queryable, options: SeedOptions): Promise<See
       );
       summary.connections += 1;
       const broken = status !== 'active';
-      const person = () => `${pick(FIRST_NAMES)}.${pick(['ng', 'okafor', 'berg', 'silva'])}@${c.domain}`;
+      const person = () =>
+        `${pick(FIRST_NAMES)}.${pick(['ng', 'okafor', 'berg', 'silva'])}@${c.domain}`;
       const processedEvents: { eventId: string; payload: unknown }[] = [];
 
       // Webhook deliveries.
@@ -283,8 +291,12 @@ export async function seedDemo(db: Queryable, options: SeedOptions): Promise<See
               id: `${event.object.slice(0, 3)}_${Math.floor(rand() * 1e8).toString(36)}`,
               object: event.object,
               email: person(),
-              ...(event.object === 'invoice' ? { amount_paid: Math.floor(rand() * 90_000) + 1000, currency: 'usd' } : {}),
-              ...(event.object === 'order' ? { total_price: (rand() * 400 + 20).toFixed(2), line_items: Math.ceil(rand() * 6) } : {}),
+              ...(event.object === 'invoice'
+                ? { amount_paid: Math.floor(rand() * 90_000) + 1000, currency: 'usd' }
+                : {}),
+              ...(event.object === 'order'
+                ? { total_price: (rand() * 400 + 20).toFixed(2), line_items: Math.ceil(rand() * 6) }
+                : {}),
             },
           },
         };
@@ -369,7 +381,9 @@ export async function seedDemo(db: Queryable, options: SeedOptions): Promise<See
                 ? { error: statusCode === 401 ? 'invalid_token' : 'upstream_error' }
                 : { results: Math.floor(rand() * 100), sample: { email: person() } },
             ),
-            failed ? `HTTP ${statusCode}${statusCode === 401 ? ': access token rejected' : ''}` : null,
+            failed
+              ? `HTTP ${statusCode}${statusCode === 401 ? ': access token rejected' : ''}`
+              : null,
             at(rand() * days * DAY),
           ],
         );
@@ -393,7 +407,11 @@ export async function seedDemo(db: Queryable, options: SeedOptions): Promise<See
             d % 7 === 0 ? 'full' : 'incremental',
             failed ? 'failed' : 'succeeded',
             failed ? 0 : Math.floor(rand() * 2000),
-            failed ? (broken ? '401 Unauthorized: token refresh failed' : pick(TRANSIENT_ERRORS)) : null,
+            failed
+              ? broken
+                ? '401 Unauthorized: token refresh failed'
+                : pick(TRANSIENT_ERRORS)
+              : null,
             createdAt,
             new Date(createdAt.getTime() + 40_000),
           ],

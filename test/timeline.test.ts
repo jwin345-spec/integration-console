@@ -53,8 +53,18 @@ describe('timeline merge', () => {
   });
 
   it('normalises each source status into ok / failed / pending', async () => {
-    await insertDelivery(db, { id: 'dlv_dup', receivedAt: t(1), status: 'duplicate', lastError: null });
-    await insertDelivery(db, { id: 'dlv_rej', receivedAt: t(2), status: 'rejected', signature: 'invalid' });
+    await insertDelivery(db, {
+      id: 'dlv_dup',
+      receivedAt: t(1),
+      status: 'duplicate',
+      lastError: null,
+    });
+    await insertDelivery(db, {
+      id: 'dlv_rej',
+      receivedAt: t(2),
+      status: 'rejected',
+      signature: 'invalid',
+    });
     await insertApiCall(db, { id: 'api_500', at: t(3), status: 500 });
     await insertApiCall(db, { id: 'api_net', at: t(4), status: null, error: 'ECONNRESET' });
     await insertSyncJob(db, { id: 'job_q', at: t(5), status: 'queued' });
@@ -88,7 +98,11 @@ describe('timeline merge', () => {
       receivedAt: t(1),
       lastError: 'Contact owner@acme.example; got Bearer abcdefghijkl',
     });
-    await insertApiCall(db, { id: 'api_pii', at: t(2), url: 'https://api.test/v1/search?email=a.b@acme.example' });
+    await insertApiCall(db, {
+      id: 'api_pii',
+      at: t(2),
+      url: 'https://api.test/v1/search?email=a.b@acme.example',
+    });
     const { items } = await getTimeline(db, { customerId: 'cus_1', limit: 10 });
     expect(items.find((i) => i.id === 'dlv_pii')?.detail).toBe(
       'Contact o***@acme.example; got Bearer [REDACTED]',
@@ -102,7 +116,8 @@ describe('timeline merge', () => {
 describe('timeline pagination', () => {
   it('returns every item exactly once when many share a timestamp across page boundaries', async () => {
     // Seven events in the same millisecond, across all three sources.
-    for (const id of ['dlv_1', 'dlv_2', 'dlv_3']) await insertDelivery(db, { id, receivedAt: t(5) });
+    for (const id of ['dlv_1', 'dlv_2', 'dlv_3'])
+      await insertDelivery(db, { id, receivedAt: t(5) });
     for (const id of ['api_1', 'api_2']) await insertApiCall(db, { id, at: t(5) });
     for (const id of ['job_1', 'job_2']) await insertSyncJob(db, { id, at: t(5) });
     await insertDelivery(db, { id: 'dlv_old', receivedAt: t(1) });
@@ -113,7 +128,15 @@ describe('timeline pagination', () => {
     expect(new Set(ids).size).toBe(8);
     expect(ids.at(-1)).toBe('dlv_old');
     // Total order: kind DESC, then id DESC inside one timestamp.
-    expect(ids.slice(0, 7)).toEqual(['job_2', 'job_1', 'dlv_3', 'dlv_2', 'dlv_1', 'api_2', 'api_1']);
+    expect(ids.slice(0, 7)).toEqual([
+      'job_2',
+      'job_1',
+      'dlv_3',
+      'dlv_2',
+      'dlv_1',
+      'api_2',
+      'api_1',
+    ]);
   });
 
   it('is not shifted by events inserted while the user pages', async () => {
@@ -158,7 +181,12 @@ describe('timeline pagination', () => {
 describe('timeline filters', () => {
   beforeEach(async () => {
     await insertConnection(db, { id: 'con_hub', provider: 'hubspot' });
-    await insertDelivery(db, { id: 'dlv_ok', receivedAt: t(1), status: 'processed', lastError: null });
+    await insertDelivery(db, {
+      id: 'dlv_ok',
+      receivedAt: t(1),
+      status: 'processed',
+      lastError: null,
+    });
     await insertDelivery(db, { id: 'dlv_fail', receivedAt: t(2), status: 'failed' });
     await insertApiCall(db, { id: 'api_hub', at: t(3), provider: 'hubspot', status: 401 });
     await insertSyncJob(db, { id: 'job_run', at: t(4), status: 'running' });

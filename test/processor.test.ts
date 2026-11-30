@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../src/server/db/types.js';
-import { defaultHandler, type EventHandler, HandlerError } from '../src/server/services/handlers.js';
+import {
+  defaultHandler,
+  type EventHandler,
+  HandlerError,
+} from '../src/server/services/handlers.js';
 import { DeliveryProcessor } from '../src/server/services/processor.js';
 import {
   count,
@@ -44,7 +48,11 @@ describe('DeliveryProcessor', () => {
     const result = await processor.process('dlv_1', { trigger: 'replay', actorId: 'usr_s' });
 
     expect(result).toEqual({ outcome: 'processed', attemptNo: 2, error: null });
-    expect(await status('dlv_1')).toEqual({ processing_status: 'processed', attempts: 2, last_error: null });
+    expect(await status('dlv_1')).toEqual({
+      processing_status: 'processed',
+      attempts: 2,
+      last_error: null,
+    });
     expect(await syncJobs()).toBe(1);
     const { rows } = await db.query<{ trigger: string; actor_id: string; outcome: string }>(
       'SELECT trigger, actor_id, outcome FROM delivery_attempts WHERE delivery_id = $1',
@@ -69,7 +77,9 @@ describe('DeliveryProcessor', () => {
 
     const outcomes = results.map((r) => r.outcome).sort();
     expect(outcomes.filter((o) => o === 'processed')).toHaveLength(1);
-    expect(outcomes.every((o) => o === 'processed' || o === 'in_progress' || o === 'already_processed')).toBe(true);
+    expect(
+      outcomes.every((o) => o === 'processed' || o === 'in_progress' || o === 'already_processed'),
+    ).toBe(true);
     expect(handlerRuns).toBe(1);
     expect(await syncJobs()).toBe(1);
     expect(await attempts('dlv_1')).toBe(1);
@@ -95,7 +105,7 @@ describe('DeliveryProcessor', () => {
       processor.process('dlv_2', { trigger: 'webhook' }),
     ]);
 
-    expect([a?.outcome, b?.outcome].sort()).toEqual(['duplicate', 'processed']);
+    expect([a.outcome, b.outcome].sort()).toEqual(['duplicate', 'processed']);
     expect(await syncJobs()).toBe(1);
     expect(await count(db, 'SELECT count(*) AS n FROM processed_events')).toBe(1);
   });
@@ -111,7 +121,10 @@ describe('DeliveryProcessor', () => {
 
     const first = await processor.process('dlv_1', { trigger: 'webhook' });
     expect(first).toEqual({ outcome: 'failed', attemptNo: 1, error: 'Upstream said no' });
-    expect(await status('dlv_1')).toMatchObject({ processing_status: 'failed', last_error: 'Upstream said no' });
+    expect(await status('dlv_1')).toMatchObject({
+      processing_status: 'failed',
+      last_error: 'Upstream said no',
+    });
     expect(await syncJobs()).toBe(0);
     expect(await count(db, 'SELECT count(*) AS n FROM processed_events')).toBe(0);
 
@@ -127,7 +140,9 @@ describe('DeliveryProcessor', () => {
       `UPDATE connections SET status = 'refresh_failed', last_refresh_error = 'invalid_grant' WHERE id = 'con_1'`,
     );
     await insertDelivery(db, { id: 'dlv_1', status: 'failed' });
-    const result = await new DeliveryProcessor({ db, clock }).process('dlv_1', { trigger: 'replay' });
+    const result = await new DeliveryProcessor({ db, clock }).process('dlv_1', {
+      trigger: 'replay',
+    });
     expect(result.outcome).toBe('failed');
     expect(result.error).toBe(
       'Connection is refresh_failed: invalid_grant. The customer needs to reconnect stripe.',
@@ -135,8 +150,15 @@ describe('DeliveryProcessor', () => {
   });
 
   it('never processes a delivery whose signature did not verify', async () => {
-    await insertDelivery(db, { id: 'dlv_1', status: 'rejected', signature: 'invalid', attempts: 0 });
-    const result = await new DeliveryProcessor({ db, clock }).process('dlv_1', { trigger: 'replay' });
+    await insertDelivery(db, {
+      id: 'dlv_1',
+      status: 'rejected',
+      signature: 'invalid',
+      attempts: 0,
+    });
+    const result = await new DeliveryProcessor({ db, clock }).process('dlv_1', {
+      trigger: 'replay',
+    });
     expect(result.outcome).toBe('invalid_signature');
     expect(await attempts('dlv_1')).toBe(0);
     expect(await syncJobs()).toBe(0);
@@ -184,7 +206,9 @@ describe('DeliveryProcessor', () => {
   });
 
   it('returns not_found for unknown deliveries', async () => {
-    const result = await new DeliveryProcessor({ db, clock }).process('dlv_nope', { trigger: 'replay' });
+    const result = await new DeliveryProcessor({ db, clock }).process('dlv_nope', {
+      trigger: 'replay',
+    });
     expect(result.outcome).toBe('not_found');
   });
 
@@ -197,7 +221,9 @@ describe('DeliveryProcessor', () => {
       payload: { id: 'evt_u', type: 'app.uninstalled', account: 'acct_con_1' },
     });
     await new DeliveryProcessor({ db, clock }).process('dlv_1', { trigger: 'webhook' });
-    const { rows } = await db.query<{ status: string }>(`SELECT status FROM connections WHERE id = 'con_1'`);
+    const { rows } = await db.query<{ status: string }>(
+      `SELECT status FROM connections WHERE id = 'con_1'`,
+    );
     expect(rows[0]?.status).toBe('revoked');
   });
 });
