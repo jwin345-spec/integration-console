@@ -1,0 +1,90 @@
+{
+  "name": "integration-console",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Internal operations console for third-party integrations: customer timelines, safe webhook replay, token health, RBAC, redaction and an append-only audit log.",
+  "keywords": [
+    "integrations",
+    "webhooks",
+    "support-tooling",
+    "fastify",
+    "react",
+    "postgres"
+  ],
+  "license": "MIT",
+  "author": "jwin345-spec",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jwin345-spec/integration-console.git"
+  },
+  "homepage": "https://github.com/jwin345-spec/integration-console#readme",
+  "bugs": "https://github.com/jwin345-spec/integration-console/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors blue,magenta \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "tsx watch src/server/main.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "seed": "tsx scripts/seed.ts",
+    "build": "tsup && vite build --config web/vite.config.ts",
+    "start": "node dist/server/main.js",
+    "typecheck": "tsc -p tsconfig.json && tsc -p web/tsconfig.json",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "tsup": {
+    "entry": {
+      "main": "src/server/main.ts"
+    },
+    "outDir": "dist/server",
+    "format": [
+      "esm"
+    ],
+    "sourcemap": true,
+    "clean": true,
+    "target": "node20",
+    "platform": "node",
+    "splitting": false
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@fastify/static": "^10.1.0",
+    "fastify": "^5.6.0",
+    "pg": "^8.23.1",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^10.12.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^17.13.0",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.9.9",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.71.0",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.11"
+  },
+  "allowScripts": {
+    "esbuild": true
+  }
+}
